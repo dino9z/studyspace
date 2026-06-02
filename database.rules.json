@@ -1,0 +1,25 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "meta": {
+          ".write": "auth != null && (!data.exists() || data.child('ownerId').val() === auth.uid)"
+        },
+        "members": {
+          "$memberId": {
+            ".write": "auth != null && ($memberId === auth.uid || root.child('rooms').child($roomId).child('meta').child('ownerId').val() === auth.uid)"
+          }
+        },
+        "messages": {
+          ".indexOn": ["timestamp"],
+          ".write": "auth != null && root.child('rooms').child($roomId).child('members').child(auth.uid).exists()"
+        },
+        "share": {
+          ".write": "auth != null && (root.child('rooms').child($roomId).child('meta').child('ownerId').val() === auth.uid || root.child('rooms').child($roomId).child('members').child(auth.uid).child('canShare').val() === true)"
+        }
+      }
+    }
+  }
+}
